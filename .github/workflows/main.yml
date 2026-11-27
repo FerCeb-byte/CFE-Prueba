@@ -1,0 +1,17 @@
+name: Prueba conexion CFE
+on: workflow_dispatch
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Intentar abrir el Micrositio de CFE
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+          echo "IP de este servidor:"; curl -s --max-time 15 https://api.ipify.org || true; echo
+          echo "DNS:"; getent hosts msc.cfe.mx || echo "no resuelve el nombre"
+          echo "Respuesta de CFE:"
+          curl -sS -o pagina.html -A "$UA" -H "Accept-Language: es-MX,es" \
+            -w "HTTP %{http_code} | %{size_download} bytes | %{time_total} s\n" \
+            --max-time 60 https://msc.cfe.mx/Aplicaciones/NCFE/Concursos/ || echo "FALLO: no hubo respuesta"
+          echo "Primeras lineas de la pagina:"; head -c 400 pagina.html || true
